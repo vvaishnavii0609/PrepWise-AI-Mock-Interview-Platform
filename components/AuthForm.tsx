@@ -97,6 +97,36 @@ const AuthForm = ({ type }: { type: FormType }) => {
 
   const isSignIn = type === "sign-in";
 
+  const handleMockSignIn = async () => {
+    try {
+      const email = "vaishnavinagwekar2018@gmail.com";
+      const password = "Vaishnavi2004";
+
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      const idToken = await userCredential.user.getIdToken();
+      if (!idToken) {
+        toast.error("Mock Sign in Failed. Please try again.");
+        return;
+      }
+
+      await signIn({
+        email,
+        idToken,
+      });
+
+      toast.success("Mock Signed in successfully.");
+      router.push("/");
+    } catch (error) {
+      console.log(error);
+      toast.error(`Mock sign in error: ${error}`);
+    }
+  };
+
   return (
     <div className="card-border lg:min-w-[566px]">
       <div className="flex flex-col gap-6 card py-14 px-10">
@@ -143,6 +173,27 @@ const AuthForm = ({ type }: { type: FormType }) => {
             </Button>
           </form>
         </Form>
+
+        {/* Mock Sign In Button for Development Testing */}
+        {isSignIn && (
+          <div className="flex flex-col gap-2">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-gray-400" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-dark-300 px-2 text-gray-400">Testing</span>
+              </div>
+            </div>
+            <Button
+              className="btn-secondary"
+              type="button"
+              onClick={handleMockSignIn}
+            >
+              Mock Sign In (Development)
+            </Button>
+          </div>
+        )}
 
         <p className="text-center">
           {isSignIn ? "No account yet?" : "Have an account already?"}
